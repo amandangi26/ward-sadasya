@@ -1,13 +1,13 @@
-# INC Delhi (Delhi Pradesh Congress Committee)
+# PCC Members (Delhi Pradesh Congress Committee)
 
-[![Latest Release](https://img.shields.io/badge/version-v2.5%20(Build%2016)-blue.svg)](https://github.com/amandangi26/ward-sadasya/releases/latest)
+[![Latest Release](https://img.shields.io/badge/version-v2.6%20(Build%2017)-blue.svg)](https://github.com/amandangi26/ward-sadasya/releases/latest)
 [![Package Name](https://img.shields.io/badge/package-com.coceptual.delhicongress-1B4FA8.svg)]()
  [![Platform](https://img.shields.io/badge/platform-Android%20%7C%20Web%20Admin-green.svg)]()
 [![Google Play](https://img.shields.io/badge/Play%20Store-Ready%20(.AAB)-34A853.svg)](https://github.com/amandangi26/ward-sadasya/releases/latest)
 [![Backend](https://img.shields.io/badge/backend-Supabase%20Edge%20Functions-3ECF8E.svg)]()
 [![Portal](https://img.shields.io/badge/portal-congressdelhinetwork.com-1B4FA8.svg)](https://congressdelhinetwork.com/mcd)
 
-**INC Delhi** is the official digital operations and campaign management platform of the Delhi Pradesh Congress Committee (DPCC). It connects, mobilizes, and evaluates organizational workers, block presidents, assembly observers, and district executives across all **250 MCD wards**, 70 Delhi Assembly constituencies, and 14 organizational districts.
+**PCC Members** is the official digital operations and campaign management platform of the Delhi Pradesh Congress Committee (DPCC). It connects, mobilizes, and evaluates organizational workers, block presidents, assembly observers, and district executives across all **250 MCD wards**, 70 Delhi Assembly constituencies, and 14 organizational districts.
 
 ---
 
@@ -60,10 +60,10 @@ Essential technical specifications for Google Play Console submission:
 
 | Parameter | Value | Details |
 | :--- | :--- | :--- |
-| **App Name** | `INC MCD NETWORK` | Official app title (max 30 characters) |
+| **App Name** | `PCC Members` | Official app title (max 30 characters) |
 | **Package Name (Application ID)** | `com.coceptual.delhicongress` | Unique identifier on Google Play |
-| **Version Name** | `2.5` | User-facing release version |
-| **Version Code** | `16` | Build increment integer |
+| **Version Name** | `2.6` | User-facing release version |
+| **Version Code** | `17` | Build increment integer |
 | **Target SDK** | `36` (Android 16) | Compliant with Google Play's latest requirements |
 | **Minimum SDK** | `24` (Android 7.0) | Supports 98%+ of active Android devices |
 | **Production Bundle** | `app-release.aab` | Android App Bundle uploaded to Google Play |

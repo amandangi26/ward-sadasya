@@ -18,8 +18,8 @@ android {
         applicationId = "com.coceptual.delhicongress"
         minSdk = 24
         targetSdk = 36
-        versionCode = 16
-        versionName = "2.5"
+        versionCode = 17
+        versionName = "2.6"
         val apiUrl = (project.findProperty("WS_API_URL") as? String)?.takeIf { it.isNotBlank() }
             ?: localProperties.getProperty("WS_API_URL") ?: ""
         val anonKey = (project.findProperty("WS_ANON_KEY") as? String)?.takeIf { it.isNotBlank() }

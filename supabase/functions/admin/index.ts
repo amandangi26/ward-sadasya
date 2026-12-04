@@ -111,27 +111,36 @@ Deno.serve(async (req) => {
       return json({ ok: true });
     }
 
+    async function removeStorage(paths: Set<string>): Promise<number> {
+      const list = [...paths];
+      for (let i = 0; i < list.length; i += 100) await db.storage.from("uploads").remove(list.slice(i, i + 100));
+      return list.length;
+    }
+
+    async function rowsOf(table: string, cols: string, col: string, mobile: string) {
+      return (await db.from(table).select(cols).eq(col, mobile).range(0, 9999)).data ?? [];
+    }
+
     // Delete an app account and everything stored for it (asked from the app or the public web page).
     // POST { action: 'delete_account', request_id }
     if (action === "delete_account") {
       const { data: reqRow } = await db.from("deletion_requests").select("*").eq("id", Number(body.request_id)).maybeSingle();
       if (!reqRow) return json({ error: "no_request" }, 404);
       const mobile = String(reqRow.mobile);
-      // Files first: every stored path that belongs to this number.
       const paths = new Set<string>();
       const add = (p: unknown) => { if (typeof p === "string" && p) paths.add(p); };
-      const rowsOf = async (table: string, cols: string, col: string) => (await db.from(table).select(cols).eq(col, mobile).range(0, 9999)).data ?? [];
-      for (const r of await rowsOf("media", "path", "mobile")) add((r as any).path);
-      for (const r of await rowsOf("profile_requests", "photo_path", "mobile")) add((r as any).photo_path);
-      for (const r of await rowsOf("member_profiles", "photo_path", "mobile")) add((r as any).photo_path);
-      for (const r of await rowsOf("member_tasks", "media", "mobile")) for (const m of (r as any).media ?? []) add(m.path);
-      for (const r of await rowsOf("president_messages", "audio_path, media", "mobile")) { add((r as any).audio_path); for (const m of (r as any).media ?? []) add(m.path); }
-      for (const r of await rowsOf("field_reports", "audio_path, media", "mobile")) { add((r as any).audio_path); for (const m of (r as any).media ?? []) add(m.path); }
-      for (const r of await rowsOf("leader_broadcasts", "audio_path", "from_mobile")) add((r as any).audio_path);
-      for (const r of await rowsOf("leader_profile_requests", "photo_path", "mobile")) add((r as any).photo_path);
-      for (const r of await rowsOf("leaders", "photo_path", "mobile")) add((r as any).photo_path);
-      const list = [...paths];
-      for (let i = 0; i < list.length; i += 100) await db.storage.from("uploads").remove(list.slice(i, i + 100));
+      for (const r of await rowsOf("media", "path", "mobile", mobile)) add((r as any).path);
+      for (const r of await rowsOf("profile_requests", "photo_path", "mobile", mobile)) add((r as any).photo_path);
+      for (const r of await rowsOf("member_profiles", "photo_path", "mobile", mobile)) add((r as any).photo_path);
+      for (const r of await rowsOf("member_tasks", "media", "mobile", mobile)) for (const m of (r as any).media ?? []) add(m.path);
+      for (const r of await rowsOf("president_messages", "audio_path, media", "mobile", mobile)) { add((r as any).audio_path); for (const m of (r as any).media ?? []) add(m.path); }
+      for (const r of await rowsOf("field_reports", "audio_path, media", "mobile", mobile)) { add((r as any).audio_path); for (const m of (r as any).media ?? []) add(m.path); }
+      for (const r of await rowsOf("leader_broadcasts", "audio_path", "from_mobile", mobile)) add((r as any).audio_path);
+      for (const r of await rowsOf("leader_profile_requests", "photo_path", "mobile", mobile)) add((r as any).photo_path);
+      for (const r of await rowsOf("leaders", "photo_path", "mobile", mobile)) add((r as any).photo_path);
+      for (const r of await rowsOf("task_responses", "audio_path", "mobile", mobile)) add((r as any).audio_path);
+      for (const r of await rowsOf("leader_task_done", "audio_path", "mobile", mobile)) add((r as any).audio_path);
+      const filesRemoved = await removeStorage(paths);
       // Rows: most tables go with the member or leader row; these few are keyed by the number alone.
       await db.from("president_messages").delete().eq("mobile", mobile);
       await db.from("inbox").delete().eq("to_mobile", mobile);
@@ -144,7 +153,104 @@ Deno.serve(async (req) => {
       if (l.error) throw l.error;
       const { data: who } = await db.auth.admin.getUserById(userId);
       await db.from("deletion_requests").update({ status: "done", processed_at: new Date().toISOString(), processed_by: who?.user?.email ?? "admin" }).eq("id", reqRow.id);
-      return json({ ok: true, files: list.length, member: (m.data ?? []).length, leader: (l.data ?? []).length });
+      return json({ ok: true, files: filesRemoved, member: (m.data ?? []).length, leader: (l.data ?? []).length });
+    }
+
+    // Delete specific user data without deleting the account/login itself.
+    // POST { action: 'delete_data_only', request_id, scopes?: ('media'|'messages'|'activity'|'profile')[] }
+    if (action === "delete_data_only") {
+      const { data: reqRow } = await db.from("deletion_requests").select("*").eq("id", Number(body.request_id)).maybeSingle();
+      if (!reqRow) return json({ error: "no_request" }, 404);
+      const mobile = String(reqRow.mobile);
+      const valid = new Set(["media", "messages", "activity", "profile"]);
+      let scopes: string[] = Array.isArray(body.scopes)
+        ? body.scopes.map((s: unknown) => String(s).trim()).filter((s: string) => valid.has(s))
+        : [];
+      if (!scopes.length && typeof reqRow.reason === "string") {
+        const m = reqRow.reason.match(/^\[DATA_ONLY:\s*([^\]]+)\]/);
+        if (m) scopes = m[1].split(",").map((s: string) => s.trim()).filter((s: string) => valid.has(s));
+      }
+      if (!scopes.length) scopes = ["media", "messages", "activity", "profile"];
+      const want = new Set(scopes);
+      const paths = new Set<string>();
+      const add = (p: unknown) => { if (typeof p === "string" && p) paths.add(p); };
+
+      if (want.has("media")) {
+        for (const r of await rowsOf("media", "path", "mobile", mobile)) add((r as any).path);
+        for (const r of await rowsOf("member_tasks", "media", "mobile", mobile)) for (const m of (r as any).media ?? []) add(m.path);
+        for (const r of await rowsOf("president_messages", "audio_path, media", "mobile", mobile)) { add((r as any).audio_path); for (const m of (r as any).media ?? []) add(m.path); }
+        for (const r of await rowsOf("field_reports", "audio_path, media", "mobile", mobile)) { add((r as any).audio_path); for (const m of (r as any).media ?? []) add(m.path); }
+        for (const r of await rowsOf("leader_broadcasts", "audio_path", "from_mobile", mobile)) add((r as any).audio_path);
+        for (const r of await rowsOf("task_responses", "audio_path", "mobile", mobile)) add((r as any).audio_path);
+        for (const r of await rowsOf("leader_task_done", "audio_path", "mobile", mobile)) add((r as any).audio_path);
+        for (const r of await rowsOf("member_feedback", "audio_path", "observer_mobile", mobile)) add((r as any).audio_path);
+      }
+      if (want.has("messages")) {
+        for (const r of await rowsOf("president_messages", "audio_path, media", "mobile", mobile)) { add((r as any).audio_path); for (const m of (r as any).media ?? []) add(m.path); }
+        for (const r of await rowsOf("leader_broadcasts", "audio_path", "from_mobile", mobile)) add((r as any).audio_path);
+      }
+      if (want.has("activity")) {
+        for (const r of await rowsOf("task_responses", "audio_path", "mobile", mobile)) add((r as any).audio_path);
+        for (const r of await rowsOf("member_tasks", "media", "mobile", mobile)) for (const m of (r as any).media ?? []) add(m.path);
+        for (const r of await rowsOf("leader_task_done", "audio_path", "mobile", mobile)) add((r as any).audio_path);
+        for (const r of await rowsOf("field_reports", "audio_path, media", "mobile", mobile)) { add((r as any).audio_path); for (const m of (r as any).media ?? []) add(m.path); }
+      }
+      if (want.has("profile")) {
+        for (const r of await rowsOf("profile_requests", "photo_path", "mobile", mobile)) add((r as any).photo_path);
+        for (const r of await rowsOf("member_profiles", "photo_path", "mobile", mobile)) add((r as any).photo_path);
+        for (const r of await rowsOf("leader_profile_requests", "photo_path", "mobile", mobile)) add((r as any).photo_path);
+        for (const r of await rowsOf("leaders", "photo_path", "mobile", mobile)) add((r as any).photo_path);
+      }
+
+      const filesRemoved = await removeStorage(paths);
+
+      if (want.has("media")) {
+        await db.from("media").delete().eq("mobile", mobile);
+        await db.from("member_tasks").delete().eq("mobile", mobile);
+        if (!want.has("messages")) {
+          await db.from("president_messages").update({ audio_path: null, media: [] }).eq("mobile", mobile);
+          await db.from("leader_broadcasts").update({ audio_path: null }).eq("from_mobile", mobile);
+        }
+        if (!want.has("activity")) {
+          await db.from("field_reports").update({ audio_path: null, media: [] }).eq("mobile", mobile);
+          await db.from("task_responses").update({ audio_path: null }).eq("mobile", mobile);
+          await db.from("leader_task_done").update({ audio_path: null }).eq("mobile", mobile);
+        }
+        await db.from("member_feedback").update({ audio_path: null }).eq("observer_mobile", mobile);
+      }
+      if (want.has("messages")) {
+        await db.from("president_messages").delete().eq("mobile", mobile);
+        await db.from("inbox").delete().eq("to_mobile", mobile);
+        await db.from("leader_broadcasts").delete().eq("from_mobile", mobile);
+      }
+      if (want.has("activity")) {
+        await db.from("completions").delete().eq("mobile", mobile);
+        await db.from("share_events").delete().eq("mobile", mobile);
+        await db.from("task_responses").delete().eq("mobile", mobile);
+        await db.from("message_views").delete().eq("mobile", mobile);
+        await db.from("member_tasks").delete().eq("mobile", mobile);
+        await db.from("leader_task_done").delete().eq("mobile", mobile);
+        await db.from("field_reports").delete().eq("mobile", mobile);
+        await db.from("call_logs").delete().eq("member_mobile", mobile);
+        await db.from("leader_calls").delete().eq("by_mobile", mobile);
+        await db.from("leader_calls").delete().eq("to_mobile", mobile);
+        await db.from("coordinator_reports").delete().eq("mobile", mobile);
+        await db.from("member_ratings").delete().eq("member_mobile", mobile);
+        await db.from("member_feedback").delete().eq("member_mobile", mobile);
+        await db.from("members").update({ first_login_at: null, last_active_at: null }).eq("mobile", mobile);
+        await db.from("leaders").update({ first_login_at: null, last_active_at: null }).eq("mobile", mobile);
+      }
+      if (want.has("profile")) {
+        await db.from("profile_requests").delete().eq("mobile", mobile);
+        await db.from("member_profiles").delete().eq("mobile", mobile);
+        await db.from("leader_profile_requests").delete().eq("mobile", mobile);
+        await db.from("members").update({ alt_mobile: null }).eq("mobile", mobile);
+        await db.from("leaders").update({ photo_path: null, position: null, dob: null, gender: null, married: null, anniversary: null }).eq("mobile", mobile);
+      }
+
+      const { data: who } = await db.auth.admin.getUserById(userId);
+      await db.from("deletion_requests").update({ status: "done", processed_at: new Date().toISOString(), processed_by: who?.user?.email ?? "admin" }).eq("id", reqRow.id);
+      return json({ ok: true, files: filesRemoved, scopes });
     }
 
     return json({ error: "unknown_action" }, 400);

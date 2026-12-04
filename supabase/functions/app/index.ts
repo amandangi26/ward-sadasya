@@ -91,7 +91,7 @@ const ASSEMBLIES = ["Narela", "Burari", "Timarpur", "Adarsh Nagar", "Badli", "Ri
   "Krishna Nagar", "Gandhi Nagar", "Shahdara", "Seemapuri", "Rohtas Nagar", "Seelampur", "Ghonda", "Babarpur",
   "Gokalpur", "Mustafabad", "Karawal Nagar"].map((n, i) => `${i + 1} - ${n}`);
 
-const DOWNLOAD_URL = "https://github.com/aadiliftekhar143-cmd/inc-mcd-network/releases/latest/download/app-release.apk";
+const DOWNLOAD_URL = "https://play.google.com/store/apps/details?id=com.coceptual.delhicongress";
 
 /** Anonymous rank in ward, Vidhan Sabha, district and all Delhi (no names). Areas come from the admin's member list. */
 async function memberRanks(mobile: string) {
@@ -238,13 +238,24 @@ Deno.serve(async (req) => {
       return json({ token: profiles[0].token, role: profiles[0].role, leader: ld ?? undefined, member: m ?? { name: ld.name, mobile, ward_no: 0 }, profiles });
     }
 
-    // ---- Account deletion asked from the public web page (no login). The admin checks it before deleting. ----
+    // ---- Account or data-only deletion asked from the public web page (no login). Admin verifies before processing. ----
     if (action === "delete_request_web") {
       const mobile = digits10(body.mobile);
       const name = clean(body.name, 80);
       if (!mobile || !name) return json({ error: "name_and_mobile_required" }, 400);
+      const requestType = body.request_type === "data_only" ? "data_only" : "account";
+      const validScopes = new Set(["media", "messages", "activity", "profile"]);
+      const scopes = Array.isArray(body.scopes)
+        ? [...new Set(body.scopes.map((s: unknown) => String(s).trim()).filter((s: string) => validScopes.has(s)))]
+        : [];
+      let rawReason = String(body.reason ?? "").trim();
+      if (requestType === "data_only" && !rawReason.startsWith("[DATA_ONLY:")) {
+        const list = scopes.length ? scopes.join(",") : "media,messages,activity,profile";
+        rawReason = `[DATA_ONLY: ${list}]${rawReason ? " " + rawReason : ""}`;
+      }
+      const reason = clean(rawReason, 500);
       const { data: open } = await db.from("deletion_requests").select("id").eq("mobile", mobile).eq("status", "pending").limit(1);
-      if (!open?.length) await db.from("deletion_requests").insert({ mobile, name, reason: clean(body.reason, 500), source: "web" });
+      if (!open?.length) await db.from("deletion_requests").insert({ mobile, name, reason, source: "web" });
       return json({ ok: true });
     }
 

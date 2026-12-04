@@ -1,4 +1,4 @@
-# Google Play: what to fill in for INC MCD NETWORK
+# Google Play: what to fill in for PCC Members
 
 Everything below goes in Play Console under **Policy and programs > App content**. The answers match what the app (v2.3) really does. If the app changes what it collects, change these answers too.
 
@@ -47,7 +47,7 @@ Google asks whether the app is made by or on behalf of a government. A political
 Two things to keep in mind:
 
 - The store listing and screenshots must not look like a government app. Say clearly that it is the Delhi Pradesh Congress Committee's internal app for its own workers.
-- Google sometimes asks for proof when an app carries a party's name and symbol. Keep a letter on DPCC letterhead, signed by an office bearer, saying that Coceptual Media builds and runs INC MCD NETWORK for DPCC and may publish it under its developer account. Upload it if Google asks, or attach it in the "App access" notes.
+- Google sometimes asks for proof when an app carries a party's name and symbol. Keep a letter on DPCC letterhead, signed by an office bearer, saying that Coceptual Media builds and runs PCC Members for DPCC and may publish it under its developer account. Upload it if Google asks, or attach it in the "App access" notes.
 
 ## Other App content sections
 
@@ -73,6 +73,6 @@ Camera and gallery are opened through Android's own picker, so no camera or medi
 
 ## Before submitting
 
-1. In admin **Settings**, set the app version code to 15 and the version name to 2.4, so older installs are told to update.
+1. In admin **Settings**, set the app version code to 17 and the version name to 2.6 (with the Google Play Store URL), so older installs are told to update via Google Play.
 2. Play needs a signed app bundle (.aab). The build workflow now makes one next to the APK; it is in the GitHub release.
 3. Organisation accounts are needed for some app types. If the Play account is a personal one and Google objects, the fix is an organisation account in the name of Coceptual Media or DPCC.

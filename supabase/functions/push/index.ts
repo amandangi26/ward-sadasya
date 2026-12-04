@@ -1,4 +1,4 @@
-// INC MCD NETWORK: instant notifications (Firebase Cloud Messaging), called from the admin panel.
+// PCC Members: instant notifications (Firebase Cloud Messaging), called from the admin panel.
 // Deploy with: supabase functions deploy push
 // Needs the secret FIREBASE_SERVICE_ACCOUNT (the Firebase service account JSON).
 //
@@ -19,7 +19,7 @@ Deno.serve(async (req) => {
   try { body = await req.json(); } catch { return json({ error: "bad_json" }, 400); }
 
   const db = serviceClient();
-  const title = String(body.title ?? "INC MCD NETWORK").slice(0, 120);
+  const title = String(body.title ?? "PCC Members").slice(0, 120);
   const text = String(body.body ?? "").slice(0, 900);
   if (!text) return json({ error: "empty_body" }, 400);
   const target = String(body.target ?? "all");

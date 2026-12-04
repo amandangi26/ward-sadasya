@@ -55,10 +55,10 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: v${{ steps.ver.outputs.name }}
-          name: "INC MCD NETWORK v${{ steps.ver.outputs.name }}"
+          name: "PCC Members v${{ steps.ver.outputs.name }}"
           make_latest: true
           body: |
-            ### INC MCD NETWORK v${{ steps.ver.outputs.name }} (Build ${{ steps.ver.outputs.code }})
+            ### PCC Members v${{ steps.ver.outputs.name }} (Build ${{ steps.ver.outputs.code }})
             - Play Store के लिए: ऐप अब Android 16 (API 36) को टारगेट करता है
             - हर टास्क एक ही सूची में, टिक और लिखकर जवाब वाले नए टास्क, पदाधिकारियों के टास्क की गिनती
             - लोकेशन कहीं नहीं ली जाती

@@ -3,67 +3,283 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Delete my account | INC Delhi</title>
+  <title>Delete account or data | PCC Members</title>
+  <meta name="description" content="Request deletion of your PCC Members account or specific data stored in the app.">
   <meta name="package-name" content="com.coceptual.delhicongress">
   <style>
-    *{box-sizing:border-box}body{margin:0;background:#F4F6FA;color:#1E293B;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;line-height:1.65}
-    header{background:#0E1B3D;color:#fff;padding:22px 16px}header div{max-width:820px;margin:0 auto;display:flex;gap:14px;align-items:center}
-    header img{width:52px;height:52px;border-radius:50%;background:#fff;padding:3px}header h1{font-size:19px;margin:0}header p{margin:2px 0 0;font-size:13px;color:#AFC0E3}
-    main{max-width:820px;margin:0 auto;padding:22px 16px 60px}section{background:#fff;border:1px solid #E3E7EF;border-radius:14px;padding:20px 22px;margin-bottom:16px}
-    h2{font-size:17px;margin:0 0 8px;color:#0E1B3D}h3{font-size:15px;margin:16px 0 4px;color:#0E1B3D}p,li{font-size:14.5px}ul{padding-left:20px;margin:6px 0}
-    .muted{color:#64748B;font-size:13px}a{color:#1B4FA8}table{width:100%;border-collapse:collapse;font-size:14px;margin-top:8px}td,th{border:1px solid #E3E7EF;padding:8px 10px;text-align:left;vertical-align:top}th{background:#F1F4FA}
-    label{display:block;font-size:13.5px;font-weight:600;margin:12px 0 4px}input,textarea{width:100%;padding:12px 14px;border:1.5px solid #B8C1D1;border-radius:10px;font-size:15px;font-family:inherit}
-    button{margin-top:16px;background:#B42318;color:#fff;border:0;border-radius:10px;padding:13px 20px;font-size:15px;font-weight:700;cursor:pointer}button:disabled{opacity:.6}
-    .ok{background:#E3F1E7;color:#1B5E33;padding:12px 14px;border-radius:10px;margin-top:14px}.err{background:#FDF1E8;color:#8A3D07;padding:12px 14px;border-radius:10px;margin-top:14px}
-    nav{font-size:13.5px;margin-bottom:14px}nav a{margin-right:14px}
+    *{box-sizing:border-box}
+    body{margin:0;background:#F4F6FA;color:#1E293B;font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Noto Sans Devanagari",sans-serif;line-height:1.65}
+    header{background:#0E1B3D;color:#fff;padding:22px 16px}
+    header div{max-width:820px;margin:0 auto;display:flex;gap:14px;align-items:center}
+    header img{width:52px;height:52px;border-radius:50%;background:#fff;padding:3px}
+    header h1{font-size:19px;margin:0}
+    header p{margin:2px 0 0;font-size:13px;color:#AFC0E3}
+    main{max-width:820px;margin:0 auto;padding:22px 16px 60px}
+    section{background:#fff;border:1px solid #E3E7EF;border-radius:14px;padding:20px 22px;margin-bottom:16px}
+    h2{font-size:17px;margin:0 0 8px;color:#0E1B3D}
+    h3{font-size:15px;margin:16px 0 4px;color:#0E1B3D}
+    p,li{font-size:14.5px}
+    ul{padding-left:20px;margin:6px 0}
+    .muted{color:#64748B;font-size:13px}
+    a{color:#1B4FA8}
+    nav{font-size:13.5px;margin-bottom:14px}
+    nav a{margin-right:14px}
+    .field{display:flex;flex-direction:column;align-items:stretch;gap:4px;margin-block-end:16px}
+    label.field-label{font-size:14px;font-weight:600;color:#0E1B3D}
+    .hint{font-size:12.5px;color:#64748B}
+    input[type="text"],input[type="tel"],textarea{width:100%;font:inherit;font-size:max(1rem,1em);min-height:48px;padding:12px 14px;border:1.5px solid #767676;border-radius:10px;background:#fff;color:#1E293B}
+    textarea{min-height:92px;resize:vertical}
+    :is(input[type="text"],input[type="tel"],textarea):focus-visible{outline:3px solid #1B4FA8;outline-offset:2px}
+    :is(input[type="text"],input[type="tel"],textarea):is(:user-invalid,.user-invalid-fallback){border-color:#B42318;background:#FDF1E8}
+    .error-msg{display:none;color:#B42318;font-size:13px;margin-top:2px}
+    :is(input[type="text"],input[type="tel"],textarea):is(:user-invalid,.user-invalid-fallback) ~ .error-msg{display:block}
+    fieldset{border:1.5px solid #D5DCE8;border-radius:12px;padding:14px 16px;margin:0 0 16px}
+    legend{font-size:14px;font-weight:700;color:#0E1B3D;padding:0 6px}
+    .choice-card{display:flex;align-items:flex-start;gap:10px;padding:10px 12px;border:1.5px solid #D5DCE8;border-radius:10px;margin-top:8px;cursor:pointer}
+    .choice-card:has(input:checked){border-color:#0E1B3D;background:#F4F7FC}
+    .choice-card input{margin-top:3px;width:18px;height:18px;accent-color:#0E1B3D;flex-shrink:0}
+    .choice-card label{font-size:14px;cursor:pointer;flex:1}
+    .choice-title{display:block;font-weight:700;color:#0E1B3D}
+    .choice-desc{display:block;font-size:13px;color:#475569;margin-top:2px}
+    .scope-list{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+    .scope-item{display:flex;align-items:flex-start;gap:10px;padding:8px 10px;border-radius:8px;background:#F8FAFC}
+    .scope-item input{margin-top:2px;width:18px;height:18px;accent-color:#0E1B3D;flex-shrink:0}
+    .scope-item label{font-size:13.5px;cursor:pointer;flex:1}
+    button[type="submit"]{margin-top:8px;background:#B42318;color:#fff;border:0;border-radius:10px;padding:14px 22px;min-height:48px;font:inherit;font-size:15px;font-weight:700;cursor:pointer}
+    button[type="submit"]:focus-visible{outline:3px solid #0E1B3D;outline-offset:2px}
+    button[type="submit"]:disabled{opacity:.6;cursor:wait}
+    .ok{background:#E3F1E7;color:#1B5E33;padding:12px 14px;border-radius:10px;margin-top:14px;font-size:14px}
+    .err{background:#FDF1E8;color:#8A3D07;padding:12px 14px;border-radius:10px;margin-top:14px;font-size:14px}
+    .visually-hidden:where(:not(:focus-within,:active)){position:absolute!important;clip-path:inset(50%)!important;overflow:hidden!important;width:1px!important;height:1px!important;margin:-1px!important;padding:0!important;border:0!important;white-space:nowrap!important}
   </style>
 </head>
 <body>
-  <header><div><img src="/logo.png" alt=""><div><h1>INC Delhi</h1><p>दिल्ली प्रदेश कांग्रेस कमेटी · Delhi Pradesh Congress Committee</p></div></div></header>
+  <header>
+    <div>
+      <img src="/logo.png" alt="PCC Members logo">
+      <div>
+        <h1>PCC Members</h1>
+        <p>दिल्ली प्रदेश कांग्रेस कमेटी · Delhi Pradesh Congress Committee</p>
+      </div>
+    </div>
+  </header>
   <main>
-    <nav><a href="/terms">Terms of Service · नियम एवं शर्तें</a><a href="/privacy">Privacy Policy · गोपनीयता नीति</a><a href="/delete-account">Delete my account · खाता हटाएं</a></nav>
+    <nav aria-label="Legal pages">
+      <a href="/terms">Terms of Service · नियम एवं शर्तें</a>
+      <a href="/privacy">Privacy Policy · गोपनीयता नीति</a>
+      <a href="/delete-account" aria-current="page">Delete account or data · खाता या डेटा हटाएं</a>
+    </nav>
 
     <section>
-      <h2>Delete my account · खाता हटाएं</h2>
-      <p>Use this page to ask for your INC Delhi account and its data to be deleted. You do not need the app for this.</p>
-      <p>इस पेज से आप अपना INC Delhi खाता और उसका पूरा डेटा हटाने का अनुरोध भेज सकते हैं। इसके लिए ऐप होना ज़रूरी नहीं है।</p>
-      <h3>What gets deleted · क्या हटेगा</h3>
+      <h2 id="del-heading">Delete my account or app data · खाता या डेटा हटाएं</h2>
+      <p>Use this page to request either <strong>full account deletion</strong> (account + all data) or <strong>deletion of specific data only</strong> while keeping your account active. You do not need the app to submit a request.</p>
+      <p>इस पेज से आप <strong>अपना पूरा खाता और डेटा</strong> हटवा सकते हैं, या <strong>खाता चालू रखते हुए केवल चुना हुआ डेटा</strong> हटवाने का अनुरोध भेज सकते हैं। इसके लिए ऐप होना ज़रूरी नहीं है।</p>
+
+      <h3>What can be deleted · क्या-क्या हटाया जा सकता है</h3>
       <ul>
-        <li>Your login, profile and profile photo · आपका लॉगिन, प्रोफ़ाइल और फोटो</li>
-        <li>Your points, completed tasks and shares · आपके अंक, पूरे किए टास्क और शेयर</li>
-        <li>Photos, videos and voice notes you uploaded · आपके अपलोड किए फोटो, वीडियो और वॉइस नोट</li>
-        <li>Messages you sent and received in the app · ऐप में भेजे और मिले संदेश</li>
+        <li><strong>Full account deletion · पूरा खाता हटाना:</strong> Removes your login, profile, profile photo, points, task history, uploaded photos/videos/voice notes, and in-app messages.</li>
+        <li><strong>Data deletion only (keep account) · केवल डेटा हटाना (खाता चालू रखें):</strong> Removes selected categories — uploaded photos/videos/voice notes, in-app messages, task/share activity history, or optional profile photo &amp; details — without removing your login.</li>
       </ul>
-      <p class="muted">Totals in old reports stay, without your name. The DPCC office will call your number to confirm before deleting. Deletion normally takes up to 7 days.<br>पुरानी रिपोर्ट की कुल गिनती बिना आपके नाम के रहती है। हटाने से पहले DPCC कार्यालय आपके नंबर पर कॉल करके पुष्टि करेगा। इसमें आम तौर पर 7 दिन तक लगते हैं।</p>
-      <form id="f">
-        <label for="name">Your name · आपका नाम</label>
-        <input id="name" required maxlength="80" autocomplete="name">
-        <label for="mobile">Mobile number you log in with · लॉगिन वाला मोबाइल नंबर</label>
-        <input id="mobile" required inputmode="numeric" pattern="[0-9 +-]{10,14}" autocomplete="tel">
-        <label for="reason">Reason (optional) · कारण (चाहें तो लिखें)</label>
-        <textarea id="reason" rows="3" maxlength="500"></textarea>
+      <p class="muted">Aggregate totals in historical summary reports remain without your name or personal details. The DPCC office will call your registered mobile number to confirm before processing. Requests normally complete within 7 days.<br>पुरानी रिपोर्ट की कुल गिनती बिना आपके नाम के रहती है। हटाने से पहले DPCC कार्यालय आपके नंबर पर कॉल करके पुष्टि करेगा। इसमें आम तौर पर 7 दिन तक लगते हैं।</p>
+
+      <form id="f" method="POST" action="https://xqbjqfjystiakfuwplby.supabase.co/functions/v1/app" aria-labelledby="del-heading" novalidate>
+        <fieldset>
+          <legend>What would you like to delete? · आप क्या हटाना चाहते हैं?</legend>
+          <div class="choice-card">
+            <input type="radio" id="type-account" name="request_type" value="account" checked>
+            <label for="type-account">
+              <span class="choice-title">Delete my entire account and all data · पूरा खाता और सारा डेटा हटाएं</span>
+              <span class="choice-desc">Removes your login, profile, points, tasks, uploads, and messages.</span>
+            </label>
+          </div>
+          <div class="choice-card">
+            <input type="radio" id="type-data" name="request_type" value="data_only">
+            <label for="type-data">
+              <span class="choice-title">Delete selected data only (keep my account) · केवल चुना हुआ डेटा हटाएं (खाता चालू रखें)</span>
+              <span class="choice-desc">Your login stays active; only the selected data below will be deleted.</span>
+            </label>
+          </div>
+        </fieldset>
+
+        <fieldset id="scope-box" hidden>
+          <legend>Select data to delete · हटाने के लिए डेटा चुनें <span aria-hidden="true">*</span></legend>
+          <div class="scope-list">
+            <div class="scope-item">
+              <input type="checkbox" id="sc-media" name="scopes" value="media" checked>
+              <label for="sc-media"><strong>Photos, videos &amp; voice notes</strong> uploaded by me · मेरे अपलोड किए फोटो, वीडियो और वॉइस नोट</label>
+            </div>
+            <div class="scope-item">
+              <input type="checkbox" id="sc-messages" name="scopes" value="messages" checked>
+              <label for="sc-messages"><strong>In-app messages</strong> sent to leadership &amp; inbox messages · भेजे गए और मिले संदेश</label>
+            </div>
+            <div class="scope-item">
+              <input type="checkbox" id="sc-activity" name="scopes" value="activity">
+              <label for="sc-activity"><strong>Activity history</strong> (completed tasks, social shares, call logs &amp; points) · टास्क, शेयर और गतिविधि इतिहास</label>
+            </div>
+            <div class="scope-item">
+              <input type="checkbox" id="sc-profile" name="scopes" value="profile">
+              <label for="sc-profile"><strong>Optional profile details &amp; photo</strong> (DOB, gender, marital status, social links) · प्रोफ़ाइल फोटो और अतिरिक्त विवरण</label>
+            </div>
+          </div>
+          <div id="scope-error" class="error-msg" role="alert">Please select at least one data category to delete. · कृपया कम से कम एक विकल्प चुनें।</div>
+        </fieldset>
+
+        <div class="field">
+          <label class="field-label" for="name">Your name · आपका नाम <span aria-hidden="true">*</span></label>
+          <input id="name" name="name" type="text" required maxlength="80" autocomplete="name" enterkeyhint="next" data-error="name-error">
+          <span id="name-error" class="error-msg">Error: Please enter your full name. · कृपया अपना नाम लिखें।</span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="mobile">Mobile number you log in with · लॉगिन वाला मोबाइल नंबर <span aria-hidden="true">*</span></label>
+          <span id="mobile-hint" class="hint">10-digit Indian mobile number (e.g. 9876543210) · 10 अंकों का मोबाइल नंबर</span>
+          <input id="mobile" name="mobile" type="tel" required inputmode="numeric" pattern="[0-9 +\-\(\)]{10,16}" autocomplete="tel" autocorrect="off" autocapitalize="none" spellcheck="false" enterkeyhint="next" aria-describedby="mobile-hint" data-error="mobile-error">
+          <span id="mobile-error" class="error-msg">Error: Enter a valid 10-digit mobile number. · कृपया सही 10 अंकों का मोबाइल नंबर भरें।</span>
+        </div>
+
+        <div class="field">
+          <label class="field-label" for="reason">Additional details / reason (optional) · अतिरिक्त जानकारी / कारण (वैकल्पिक)</label>
+          <textarea id="reason" name="reason" rows="3" maxlength="380" enterkeyhint="done"></textarea>
+        </div>
+
         <button id="b" type="submit">Send deletion request · अनुरोध भेजें</button>
       </form>
-      <div id="out"></div>
+      <div id="out" role="status" aria-live="polite"></div>
     </section>
   </main>
+  <footer style="max-width:820px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color:#64748B;text-align:center">© 2026 Delhi Pradesh Congress Committee · <a href="/terms" style="color:#1B4FA8">Terms of Service</a> · <a href="/privacy" style="color:#1B4FA8">Privacy Policy</a> · <a href="/delete-account" style="color:#1B4FA8">Delete account or data</a></footer>
+
   <script>
     var API = 'https://xqbjqfjystiakfuwplby.supabase.co/functions/v1/app';
-    document.getElementById('f').addEventListener('submit', function (e) {
+    var form = document.getElementById('f');
+    var scopeBox = document.getElementById('scope-box');
+    var scopeErr = document.getElementById('scope-error');
+    var nameEl = document.getElementById('name');
+    var mobileEl = document.getElementById('mobile');
+    var out = document.getElementById('out');
+    var submitBtn = document.getElementById('b');
+
+    var linkError = function (el, shown) {
+      var errorId = el.dataset.error;
+      if (!errorId) return;
+      var ids = (el.getAttribute('aria-describedby') || '').split(/\s+/).filter(function (id) { return id && id !== errorId; });
+      if (shown) ids.push(errorId);
+      if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+      else el.removeAttribute('aria-describedby');
+    };
+
+    var syncFieldAria = function (el, markInteracted) {
+      if (!el.checkValidity) return;
+      var bad = markInteracted ? !el.validity.valid : el.matches(':user-invalid') || el.classList.contains('user-invalid-fallback');
+      if (markInteracted && !CSS.supports('selector(:user-invalid)')) el.classList.toggle('user-invalid-fallback', !el.validity.valid);
+      el.setAttribute('aria-invalid', bad ? 'true' : 'false');
+      linkError(el, bad);
+    };
+
+    [nameEl, mobileEl].forEach(function (el) {
+      el.setAttribute('aria-invalid', 'false');
+      el.addEventListener('blur', function () { syncFieldAria(el, true); });
+      el.addEventListener('input', function () {
+        el.setCustomValidity('');
+        if (el.getAttribute('aria-invalid') === 'true') syncFieldAria(el, true);
+      });
+    });
+
+    var getRequestType = function () {
+      var checked = form.querySelector('input[name="request_type"]:checked');
+      return checked ? checked.value : 'account';
+    };
+
+    var getScopes = function () {
+      return Array.prototype.slice.call(form.querySelectorAll('input[name="scopes"]:checked')).map(function (c) { return c.value; });
+    };
+
+    var updateScopeVisibility = function () {
+      var isDataOnly = getRequestType() === 'data_only';
+      scopeBox.hidden = !isDataOnly;
+      scopeErr.style.display = 'none';
+    };
+
+    form.querySelectorAll('input[name="request_type"]').forEach(function (r) {
+      r.addEventListener('change', updateScopeVisibility);
+    });
+    form.querySelectorAll('input[name="scopes"]').forEach(function (c) {
+      c.addEventListener('change', function () {
+        if (getScopes().length) scopeErr.style.display = 'none';
+      });
+    });
+    updateScopeVisibility();
+
+    form.addEventListener('submit', function (e) {
       e.preventDefault();
-      var b = document.getElementById('b'), out = document.getElementById('out');
-      b.disabled = true; out.className = ''; out.textContent = '';
-      fetch(API, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({
-        action: 'delete_request_web', name: document.getElementById('name').value, mobile: document.getElementById('mobile').value, reason: document.getElementById('reason').value }) })
+      out.className = '';
+      out.textContent = '';
+
+      var digits = mobileEl.value.replace(/\D/g, '').slice(-10);
+      if (!/^[6-9]\d{9}$/.test(digits)) {
+        mobileEl.setCustomValidity('Enter a valid 10-digit Indian mobile number.');
+      } else {
+        mobileEl.setCustomValidity('');
+      }
+
+      syncFieldAria(nameEl, true);
+      syncFieldAria(mobileEl, true);
+
+      if (!nameEl.checkValidity()) { nameEl.focus(); return; }
+      if (!mobileEl.checkValidity()) { mobileEl.focus(); return; }
+
+      var requestType = getRequestType();
+      var scopes = getScopes();
+      if (requestType === 'data_only' && !scopes.length) {
+        scopeErr.style.display = 'block';
+        var firstScope = document.getElementById('sc-media');
+        if (firstScope) firstScope.focus();
+        return;
+      }
+
+      var rawNote = document.getElementById('reason').value.trim();
+      var finalReason = requestType === 'data_only'
+        ? '[DATA_ONLY: ' + scopes.join(',') + ']' + (rawNote ? ' ' + rawNote : '')
+        : rawNote;
+
+      submitBtn.disabled = true;
+      fetch(API, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          action: 'delete_request_web',
+          name: nameEl.value.trim(),
+          mobile: digits,
+          request_type: requestType,
+          scopes: scopes,
+          reason: finalReason
+        })
+      })
         .then(function (r) { return r.json().then(function (j) { return { ok: r.ok, j: j }; }); })
         .then(function (x) {
-          if (x.ok) { out.className = 'ok'; out.textContent = 'Request received. The office will call you to confirm. · अनुरोध मिल गया। कार्यालय पुष्टि के लिए आपको कॉल करेगा।'; document.getElementById('f').reset(); }
-          else { out.className = 'err'; out.textContent = 'Please enter your name and a correct 10-digit mobile number. · कृपया नाम और सही 10 अंकों का मोबाइल नंबर भरें।'; }
+          if (x.ok) {
+            out.className = 'ok';
+            out.textContent = requestType === 'data_only'
+              ? 'Data deletion request received. Your account remains active and the office will call you to confirm. · डेटा हटाने का अनुरोध मिल गया। आपका खाता चालू रहेगा और कार्यालय पुष्टि के लिए कॉल करेगा।'
+              : 'Account deletion request received. The office will call you to confirm. · खाता हटाने का अनुरोध मिल गया। कार्यालय पुष्टि के लिए आपको कॉल करेगा।';
+            form.reset();
+            [nameEl, mobileEl].forEach(function (el) {
+              el.classList.remove('user-invalid-fallback');
+              el.setAttribute('aria-invalid', 'false');
+              linkError(el, false);
+            });
+            updateScopeVisibility();
+          } else {
+            out.className = 'err';
+            out.textContent = 'Please enter your name and a valid 10-digit mobile number. · कृपया नाम और सही 10 अंकों का मोबाइल नंबर भरें।';
+          }
         })
-        .catch(function () { out.className = 'err'; out.textContent = 'Could not send. Check the internet and try again. · भेजा नहीं जा सका। इंटरनेट चेक करके दोबारा कोशिश करें।'; })
-        .then(function () { b.disabled = false; });
+        .catch(function () {
+          out.className = 'err';
+          out.textContent = 'Could not send. Check the internet and try again. · भेजा नहीं जा सका। इंटरनेट चेक करके दोबारा कोशिश करें।';
+        })
+        .then(function () { submitBtn.disabled = false; });
     });
   </script>
-  <footer style="max-width:820px;margin:0 auto;padding:0 16px 40px;font-size:12.5px;color:#64748B;text-align:center">© 2026 Delhi Pradesh Congress Committee · <a href="/terms" style="color:#1B4FA8">Terms of Service</a> · <a href="/privacy" style="color:#1B4FA8">Privacy Policy</a> · <a href="/delete-account" style="color:#1B4FA8">Delete my account</a></footer>
 </body>
 </html>

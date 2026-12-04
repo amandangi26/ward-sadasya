@@ -91,7 +91,14 @@ import java.text.NumberFormat
 import java.util.Calendar
 import java.util.Locale
 
-const val APP_NAME = "INC Delhi"
+const val APP_NAME = "PCC Members"
+
+/** Routes app updates to Google Play instead of external APK downloads for Play policy compliance. */
+internal fun resolveUpdateUrl(update: JSONObject?): String {
+    val playStoreUrl = "https://play.google.com/store/apps/details?id=${BuildConfig.APPLICATION_ID}"
+    val rawUrl = update?.optString("download_url").orEmpty()
+    return if (rawUrl.isBlank() || rawUrl.endsWith(".apk", ignoreCase = true) || rawUrl.contains("download.html")) playStoreUrl else rawUrl
+}
 
 internal val Navy = Color(0xFF0E1B3D)
 internal val NavySoft = Color(0xFF172A59)
@@ -325,7 +332,7 @@ internal fun LoginScreen(onDone: () -> Unit) {
             verticalArrangement = Arrangement.spacedBy(12.dp),
         ) {
             Image(
-                painterResource(R.drawable.logo), contentDescription = "कांग्रेस पार्टी चिह्न",
+                painterResource(R.drawable.logo), contentDescription = "PCC Members लोगो",
                 modifier = Modifier.size(72.dp).clip(CircleShape).background(Color.White), contentScale = ContentScale.Fit,
             )
             Text(APP_NAME, color = Color.White, fontSize = 26.sp, fontWeight = FontWeight.Bold)
@@ -758,7 +765,7 @@ internal fun HomeScreen(
     val update = d.optJSONObject("app_update")
     val serverVersionCode = update?.optInt("version_code", 1) ?: 1
     val isMandatory = update?.optBoolean("mandatory", false) ?: false
-    val downloadUrl = update?.optString("download_url").orEmpty().ifBlank { "https://github.com/aadiliftekhar143-cmd/inc-mcd-network/releases/latest/download/app-release.apk" }
+    val downloadUrl = resolveUpdateUrl(update)
     val updateNotes = update?.optString("notes").orEmpty().ifBlank { "नया वर्शन उपलब्ध है।" }
     val versionName = update?.optString("version_name").orEmpty().ifBlank { "" }
     val isUpdateAvailable = serverVersionCode > BuildConfig.VERSION_CODE
@@ -776,7 +783,7 @@ internal fun HomeScreen(
                     Text(updateNotes, fontSize = 14.sp, color = Ink, lineHeight = 20.sp)
                     Spacer(Modifier.height(4.dp))
                     Text(
-                        "पुराना ऐप हटाने (uninstall) की ज़रूरत नहीं है। 'अभी अपडेट करें' पर दबाकर डाउनलोड करें और सीधे इंस्टॉल करें।",
+                        "बेहतर अनुभव और नई सुविधाओं के लिए Google Play Store से ऐप अपडेट करें।",
                         fontSize = 12.sp, color = Muted, lineHeight = 17.sp,
                     )
                 }
@@ -869,7 +876,7 @@ internal fun HomeScreen(
                                 }
                                 Spacer(Modifier.width(10.dp))
                                 Image(
-                                    painterResource(R.drawable.logo), contentDescription = "कांग्रेस",
+                                    painterResource(R.drawable.logo), contentDescription = "PCC Members",
                                     modifier = Modifier.size(28.dp).clip(CircleShape).background(Color.White),
                                 )
                                 Text(APP_NAME, color = Color.White, fontSize = 13.5.sp, fontWeight = FontWeight.ExtraBold, letterSpacing = 0.8.sp,
@@ -1880,7 +1887,7 @@ internal fun NotificationsScreen(data: JSONObject, nav: Nav, onTask: (JSONObject
     val isUpdateAvailable = serverVersionCode > BuildConfig.VERSION_CODE
     val versionName = update?.optString("version_name").orEmpty().ifBlank { "" }
     val updateNotes = update?.optString("notes").orEmpty().ifBlank { "नया वर्शन उपलब्ध है।" }
-    val downloadUrl = update?.optString("download_url").orEmpty().ifBlank { "https://ward-sadasya.vercel.app/download.html" }
+    val downloadUrl = resolveUpdateUrl(update)
 
     val announcements = data.optJSONArray("announcements") ?: JSONArray()
     val leader = data.optJSONObject("leader")
@@ -1914,7 +1921,7 @@ internal fun NotificationsScreen(data: JSONObject, nav: Nav, onTask: (JSONObject
                                 colors = ButtonDefaults.buttonColors(containerColor = Navy),
                                 shape = RoundedCornerShape(11.dp),
                                 modifier = Modifier.fillMaxWidth().height(46.dp),
-                            ) { Text("अभी नया वर्शन डाउनलोड करें", fontWeight = FontWeight.Bold, fontSize = 14.sp) }
+                            ) { Text("Google Play Store से अपडेट करें", fontWeight = FontWeight.Bold, fontSize = 14.sp) }
                         }
                     }
 

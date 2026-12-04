@@ -376,7 +376,7 @@ Deno.serve(async (req) => {
         task_counts: { given: given.length, done: finished },
         app_update: {
           version_code: Number(s.app_version_code || 1), version_name: s.app_version_name || "1.0",
-          download_url: s.app_download_url || "https://github.com/aadiliftekhar143-cmd/inc-mcd-network/releases/latest/download/app-release.apk",
+          download_url: s.app_download_url || "https://play.google.com/store/apps/details?id=com.coceptual.delhicongress",
           notes: s.app_update_notes || "नया वर्शन उपलब्ध है।", mandatory: s.app_update_mandatory === "true",
         },
       });

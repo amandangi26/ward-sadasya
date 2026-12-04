@@ -23,7 +23,7 @@ import Deletions from './Deletions.jsx';
 import { TriangleAlert, BarChart3, ClipboardList, Users, UserCheck, Phone, Bell, MessageCircle, ImageIcon, SettingsIcon } from './icons.jsx';
 import { FileText, ListChecks, Network, Video, LogOut, ClipboardCheck, UserX } from 'lucide-react';
 
-const APP_NAME = 'INC Delhi';
+const APP_NAME = 'PCC Members';
 
 // Sidebar groups for the admin. Each entry: [id, label, icon].
 const ADMIN_GROUPS = [
@@ -69,7 +69,7 @@ function Login() {
       <div className="login-container">
         <div className="login-brand-header">
           <div className="login-logo-wrap">
-            <img src="/logo.png" alt="Indian National Congress" className="login-logo" />
+            <img src="/logo.png" alt="PCC Members" className="login-logo" />
           </div>
           {/* <div className="">
             <span className="login-role-dot" />
@@ -292,7 +292,7 @@ function App() {
       {me.role === 'admin' && (
         <aside className="sidebar" aria-label="Admin sections">
           <div className="brand">
-            <img src="/logo.png" alt="Congress party symbol" />
+            <img src="/logo.png" alt="PCC Members" />
             <div><b>{APP_NAME}</b><small>Command Dashboard</small></div>
           </div>
           <nav>
